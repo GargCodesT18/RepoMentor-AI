@@ -41,7 +41,7 @@ test('inspect a synthetic snapshot from submission through grounded answers', as
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await page.setViewportSize({width:1280,height:720});
   await page.getByRole('link',{name:'Browse source'}).click();
-  await page.getByRole('button',{name:/lib\//}).click();
+  await page.locator('.explorer').getByRole('button',{name:/lib\//}).click();
   await page.getByLabel('Find source files').fill('pricing');
   await page.getByRole('button',{name:'pricing.py'}).click();
   await expect(page.getByLabel('Source code')).toContainText('def discount');
