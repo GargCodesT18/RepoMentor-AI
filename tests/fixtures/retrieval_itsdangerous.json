@@ -1,0 +1,6 @@
+[
+  {"question": "TimestampSigner expiration max_age and SignatureExpired", "relevant_paths": ["src/itsdangerous/timed.py"]},
+  {"question": "derive_key HMAC salt and signature verification", "relevant_paths": ["src/itsdangerous/signer.py"]},
+  {"question": "Serializer dumps loads and fallback_signers", "relevant_paths": ["src/itsdangerous/serializer.py"]},
+  {"question": "URLSafeSerializer zlib compressed payload", "relevant_paths": ["src/itsdangerous/url_safe.py"]}
+]

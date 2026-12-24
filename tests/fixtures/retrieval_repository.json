@@ -1,0 +1,10 @@
+[
+  {"category": "identifier", "question": "formatReceipt", "relevant_paths": ["receipt.ts"], "relevant_spans": [{"path": "receipt.ts", "line": 2}]},
+  {"category": "identifier", "question": "CarrierStatus.wasDelivered", "relevant_paths": ["carrier.java"], "relevant_spans": [{"path": "carrier.java", "line": 3}]},
+  {"category": "natural language", "question": "additional shipping fee", "relevant_paths": ["pricing.py"], "relevant_spans": [{"path": "pricing.py", "line": 2}]},
+  {"category": "onboarding", "question": "run the quote service", "relevant_paths": ["README.md"], "relevant_spans": [{"path": "README.md", "line": 3}]},
+  {"category": "dependency", "question": "quote_total", "relevant_paths": ["checkout.py", "pricing.py"], "relevant_spans": [{"path": "checkout.py", "line": 6}, {"path": "pricing.py", "line": 3}]},
+  {"category": "notebook", "question": "confidence_band", "relevant_paths": ["quote_model.ipynb"], "relevant_spans": [{"path": "quote_model.ipynb", "cell": 2, "line": 2}]},
+  {"category": "absent", "question": "kubernetes ingress certmanager", "relevant_paths": []},
+  {"category": "absent", "question": "antidisestablishmentarianism zebrafish", "relevant_paths": []}
+]

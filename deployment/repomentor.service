@@ -1,0 +1,39 @@
+[Unit]
+Description=RepoMentor API and analysis workers
+After=network-online.target
+Wants=network-online.target
+RequiresMountsFor=/srv/repomentor-data
+AssertPathIsMountPoint=/srv/repomentor-data
+
+[Service]
+Type=exec
+User=repomentor
+Group=repomentor
+WorkingDirectory=/opt/repomentor/current
+EnvironmentFile=/etc/repomentor.env
+Environment=PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 HOME=/tmp
+ExecStart=/opt/repomentor/current/.venv/bin/python -m uvicorn apps.api.main:app --host 127.0.0.1 --port 8090 --no-access-log
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+KillMode=mixed
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ReadWritePaths=/srv/repomentor-data
+TemporaryFileSystem=/tmp:size=64M,mode=1777,noexec,nosuid,nodev
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+CPUQuota=200%
+MemoryMax=3G
+MemorySwapMax=0
+TasksMax=112
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

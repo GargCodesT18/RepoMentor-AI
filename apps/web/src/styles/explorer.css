@@ -1,0 +1,17 @@
+.sidebar{overflow-y:auto}
+.nav-group{display:grid;gap:2px;margin-bottom:12px}
+.sidebar-label{text-transform:uppercase;margin-bottom:2px}
+.guide,.explorer{font-size:.85rem;overflow-wrap:anywhere}
+.guide>.row,.guide>.two-columns,.explorer>.input-icon{margin:14px 0}
+.guide ol{padding-left:20px;margin-bottom:0}
+.guide li{margin-top:8px}
+.guide li::marker{color:var(--accent);font:400 .78rem var(--mono)}
+.guide li p,.explorer p{font-size:.78rem}
+.file-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;width:100%;text-align:left;gap:12px;border-bottom:1px solid var(--border);padding:12px 6px}
+.file-row svg{color:var(--accent)}
+.file-row span{color:var(--muted);font-size:.75rem}
+.file-row:hover{background:var(--panel-up)}
+.explorer .text-button{max-width:100%;text-align:left}
+.explorer>.button{margin-top:12px}
+.source-dialog>footer{flex-wrap:wrap}
+@media(max-width:750px){.nav-group{display:contents}.sidebar nav{flex-wrap:wrap}.sidebar{overflow:visible}}

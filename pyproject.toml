@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=77,<82"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "repomentor-ai"
+version = "1.0.0rc2"
+description = "Static repository analysis and evidence-backed dependency graphs"
+readme = "README.md"
+requires-python = ">=3.10,<3.13"
+dependencies = [
+    "networkx>=3.4,<4", "pydantic>=2.10,<3",
+    "tree-sitter==0.20.4", "tree-sitter-languages==1.10.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.4,<9", "ruff>=0.12,<1", "mypy>=1.15,<2", "httpx>=0.28,<1"]
+semantic = ["sentence-transformers>=5.5,<6", "torch>=2.4,<3"]
+clang = ["libclang==18.1.1"]
+llm = ["openai>=2.41,<3"]
+web = ["fastapi>=0.115,<1", "uvicorn>=0.34,<1"]
+
+[project.scripts]
+repomentor = "repomentor.interfaces.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-config", "--strict-markers"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+extend-exclude = ["data/raw", "notebooks", "rag_pipeline.ipynb"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP", "SIM"]
+
+[tool.mypy]
+python_version = "3.10"
+files = ["src", "apps/api"]
+strict = true
+
+[[tool.mypy.overrides]]
+module = ["networkx", "networkx.*", "tree_sitter", "tree_sitter_languages", "clang", "clang.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["torch", "torch.*", "sentence_transformers", "sentence_transformers.*", "openai", "openai.*"]
+follow_imports = "skip"
+ignore_missing_imports = true

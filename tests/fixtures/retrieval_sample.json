@@ -1,0 +1,8 @@
+[
+  {"question": "target_encode frequency_encode add_data_features", "relevant_paths": ["src/feature_pipeline/feature_engineering.py"]},
+  {"question": "tune_model Optuna trial suggest_float", "relevant_paths": ["src/training_pipeline/tune.py"]},
+  {"question": "remove_outliers clean_and_merge drop_duplicates", "relevant_paths": ["src/feature_pipeline/process.py"]},
+  {"question": "FastAPI routes latest_predictions predict_batch", "relevant_paths": ["src/api/main.py"]},
+  {"question": "Streamlit layout widgets input fields", "relevant_paths": ["app.py"]},
+  {"question": "run this repository locally with Docker Compose", "relevant_paths": ["README.md"]}
+]

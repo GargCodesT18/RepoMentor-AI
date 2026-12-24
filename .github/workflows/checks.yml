@@ -1,0 +1,89 @@
+name: Repository checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: python -m pip install -c constraints-langchain.txt -e '.[dev,web,llm,clang]'
+      - run: python -m pip check
+      - run: python -m ruff check .
+      - run: python -m ruff format --check .
+      - run: python -m mypy
+      - run: python -m pytest
+      - run: npm ci
+        working-directory: apps/web
+      - run: npm run lint && npm run test && npm run build
+        working-directory: apps/web
+      - run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+      - name: Offline browser journey
+        run: npm run e2e
+        working-directory: apps/web
+        env:
+          REPOMENTOR_E2E_OFFLINE: '1'
+          REPOMENTOR_E2E_PRODUCTION: '1'
+      - name: Live GitHub browser journeys
+        if: github.event_name == 'workflow_dispatch'
+        run: npm run e2e
+        working-directory: apps/web
+        env:
+          REPOMENTOR_E2E_PRODUCTION: '1'
+
+  linux-service:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Verify native production service limits
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv --copies .venv
+          .venv/bin/python -m pip install -c constraints-langchain.txt '.[web,clang]'
+          sudo useradd --system --user-group --no-create-home --shell /usr/sbin/nologin repomentor
+          sudo mkdir -p /opt/repomentor/current /srv/repomentor-data
+          sudo cp -a .venv apps /opt/repomentor/current/
+          sudo mount -t tmpfs -o size=512m,mode=0700 tmpfs /srv/repomentor-data
+          sudo chown repomentor:repomentor /srv/repomentor-data
+          cleanup() {
+            sudo systemctl stop repomentor
+            sudo umount /srv/repomentor-data
+          }
+          trap cleanup EXIT
+          sudo install -m 0640 deployment/linux.env.example /etc/repomentor.env
+          sudo install -m 0644 deployment/repomentor.service /etc/systemd/system/repomentor.service
+          sudo systemd-analyze verify repomentor.service
+          sudo systemctl daemon-reload
+          sudo systemctl start repomentor
+          curl --fail --retry 10 --retry-delay 1 --retry-connrefused http://127.0.0.1:8090/api/ready
+          pid=$(systemctl show -p MainPID --value repomentor)
+          group="/sys/fs/cgroup$(systemctl show -p ControlGroup --value repomentor)"
+          test "$(ps -o user= -p "$pid" | xargs)" = repomentor
+          grep -Eq '^NoNewPrivs:[[:space:]]+1$' "/proc/$pid/status"
+          test "$(cat "$group/memory.max")" = 3221225472
+          test "$(cat "$group/memory.swap.max")" = 0
+          test "$(cat "$group/pids.max")" = 112
+          read -r quota period < "$group/cpu.max"
+          test "$quota" -eq "$((2 * period))"
+          sudo nsenter --target "$pid" --mount -- findmnt -n -o OPTIONS --target /usr | grep -Eq '(^|,)ro(,|$)'
+          sudo nsenter --target "$pid" --mount -- findmnt -n -o OPTIONS --mountpoint /tmp | grep -Eq '(^|,)noexec(,|$)'
